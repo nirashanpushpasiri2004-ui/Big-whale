@@ -1,0 +1,1234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIG WHALE Money Management</title>
+
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#13243a;
+  --gold:#f2bd4b;
+  --green:#20c987;
+  --red:#ff6677;
+  --muted:#91a2b8;
+  --line:#263950;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  padding:10px;
+  background:radial-gradient(ellipse at top,#142943,#07111f 65%);
+  color:#f4f7fb;
+  font-family:Arial,sans-serif;
+  display:flex;
+  justify-content:center;
+}
+
+.app {
+  width:100%;
+  max-width:430px;
+  min-height:calc(100vh - 20px);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+header {
+  text-align:center;
+  padding:5px;
+}
+
+.brand {
+  font-size:25px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+
+.sub {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  margin-top:4px;
+}
+
+.page {
+  display:none;
+  flex:1;
+  flex-direction:column;
+  gap:10px;
+}
+
+.page.active {
+  display:flex;
+}
+
+.panel {
+  background:linear-gradient(145deg,#13243a,#0d1929);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:14px;
+}
+
+.label {
+  font-size:11px;
+  color:var(--muted);
+  font-weight:700;
+  letter-spacing:1.1px;
+  text-transform:uppercase;
+}
+
+.inputrow,.stake-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-top:9px;
+}
+
+.currency {
+  font-size:22px;
+  color:var(--gold);
+  font-weight:bold;
+}
+
+input {
+  width:100%;
+  min-width:0;
+  background:transparent;
+  border:0;
+  outline:0;
+  color:white;
+  font-size:27px;
+  font-weight:700;
+}
+
+.resultbox {
+  text-align:center;
+  padding:23px 14px;
+}
+
+.resultbox .label {
+  margin-bottom:12px;
+}
+
+.big {
+  font-size:38px;
+  font-weight:800;
+  color:var(--gold);
+}
+
+button {
+  border:0;
+  border-radius:12px;
+  padding:14px;
+  font-size:14px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.primary {
+  background:linear-gradient(100deg,#e7a92d,#ffd36d);
+  color:#152033;
+  width:100%;
+  margin-top:auto;
+}
+
+.secondary {
+  background:#26384d;
+  color:white;
+}
+
+.stake-row input {
+  font-size:24px;
+}
+
+.next {
+  text-align:center;
+  border-color:#81652d;
+}
+
+.next .v {
+  font-size:34px;
+  font-weight:800;
+  color:var(--gold);
+  margin:8px 0;
+}
+
+.rr {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:1.4px;
+}
+
+.metrics,.actions {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+
+.metric .v {
+  font-size:21px;
+  font-weight:800;
+  margin-top:8px;
+}
+
+.gold {
+  color:var(--gold);
+}
+
+.win {
+  background:#0d704f;
+  color:white;
+}
+
+.loss {
+  background:#8b3040;
+  color:white;
+}
+
+.result {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:8px;
+}
+
+.amount {
+  font-size:26px;
+  font-weight:800;
+}
+
+.status {
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:var(--muted);
+}
+
+.history {
+  flex:1;
+  min-height:85px;
+}
+
+.history-head {
+  display:flex;
+  justify-content:space-between;
+}
+
+.history-list {
+  margin-top:8px;
+  max-height:125px;
+  overflow:auto;
+}
+
+.trade {
+  display:grid;
+  grid-template-columns:35px 1fr 1fr 1fr;
+  gap:5px;
+  padding:8px 2px;
+  border-bottom:1px solid var(--line);
+  font-size:12px;
+}
+
+.trade span:last-child {
+  text-align:right;
+  font-weight:bold;
+}
+
+.win-t {
+  color:var(--green);
+}
+
+.loss-t {
+  color:var(--red);
+}
+
+.muted {
+  color:var(--muted);
+  font-size:12px;
+}
+
+.footer {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+
+.note {
+  font-size:9px;
+  line-height:1.4;
+  color:var(--muted);
+  max-width:70%;
+}
+
+.smallbtn {
+  padding:9px 11px;
+  background:#26384d;
+  color:#dce5f0;
+  font-size:10px;
+}
+
+.navrow {
+  display:grid;
+  grid-template-columns:90px 1fr;
+  gap:9px;
+  margin-top:auto;
+}
+
+.navrow .primary {
+  margin:0;
+}
+
+/* THREE DOT BUTTON ON BOTH PAGES */
+
+.page1-top {
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  min-height:34px;
+}
+
+.menu-button {
+  width:38px;
+  height:34px;
+  padding:0;
+  background:#26384d;
+  color:#f2bd4b;
+  font-size:25px;
+  line-height:1;
+  border:1px solid #40536b;
+  border-radius:9px;
+}
+
+/* FULL SCREEN TRADE DETAILS VIEW */
+
+.details-overlay {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  background:rgba(3,9,17,.98);
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.details-overlay.show {
+  display:flex;
+}
+
+.details-view {
+  width:100%;
+  max-width:430px;
+  background:linear-gradient(145deg,#182e48,#0d1929);
+  border:1px solid #40536b;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 18px 60px rgba(0,0,0,.5);
+}
+
+.details-view-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:8px;
+}
+
+.details-title {
+  color:var(--gold);
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+
+.details-close {
+  width:36px;
+  height:36px;
+  padding:0;
+  background:#26384d;
+  color:white;
+  border:1px solid #40536b;
+  border-radius:9px;
+  font-size:18px;
+}
+
+.detail-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:16px 0;
+  border-bottom:1px solid var(--line);
+}
+
+.detail-row:last-child {
+  border-bottom:0;
+}
+
+.detail-name {
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+
+.detail-value {
+  font-size:12px;
+  font-weight:800;
+  text-align:right;
+}
+
+.detail-win {
+  color:var(--green);
+}
+
+.detail-loss {
+  color:var(--red);
+}
+
+.detail-gold {
+  color:var(--gold);
+}
+
+/* RISK : REWARD SWITCHER INSIDE TRADE DETAILS */
+.rr-switcher {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:6px;
+  margin:14px 0 8px;
+}
+.rr-option {
+  padding:10px 3px;
+  border:1px solid #40536b;
+  border-radius:9px;
+  background:#26384d;
+  color:#dce5f0;
+  font-size:12px;
+  font-weight:900;
+}
+.rr-option.active {
+  background:linear-gradient(100deg,#e7a92d,#ffd36d);
+  color:#152033;
+  border-color:#ffd36d;
+}
+.rr-switch-label {
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  margin-top:12px;
+}
+
+@media(max-height:720px) {
+  body {
+    padding:6px;
+  }
+
+  .app {
+    min-height:calc(100vh - 12px);
+    gap:6px;
+  }
+
+  .page {
+    gap:6px;
+  }
+
+  .panel {
+    padding:10px;
+  }
+
+  .resultbox {
+    padding:14px;
+  }
+
+  .big {
+    font-size:32px;
+  }
+
+  .history-list {
+    max-height:80px;
+  }
+}
+
+/* AUTHENTICATION GATE */
+body { position:relative; }
+.app { display:none; }
+.app.authorized { display:flex; }
+.auth-screen {
+  position:fixed; inset:0; z-index:2000; display:flex; align-items:center;
+  justify-content:center; padding:18px; overflow:auto;
+  background:radial-gradient(ellipse at top,#142943,#07111f 70%);
+}
+.auth-card {
+  width:100%; max-width:430px; background:linear-gradient(145deg,#13243a,#0d1929);
+  border:1px solid #40536b; border-radius:18px; padding:22px;
+  box-shadow:0 18px 60px rgba(0,0,0,.45);
+}
+.auth-brand { text-align:center; font-size:25px; font-weight:900; letter-spacing:2px; }
+.auth-sub { text-align:center; color:var(--muted); font-size:10px; letter-spacing:2px; margin:7px 0 22px; }
+.auth-input {
+  display:block; width:100%; margin:8px 0 14px; padding:13px 12px;
+  border:1px solid #40536b; border-radius:10px; background:#071525;
+  color:white; font-size:15px; outline:none;
+}
+.auth-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px; }
+.auth-message { color:var(--muted); font-size:13px; line-height:1.5; margin-top:14px; text-align:center; }
+.auth-hidden { display:none !important; }
+.auth-secondary { width:100%; background:#26384d; color:white; margin-top:10px; }
+.auth-admin {
+  display:none; width:100%; margin:0 0 8px; background:#26384d; color:#f2bd4b;
+}
+.admin-list { max-height:55vh; overflow:auto; margin-top:14px; }
+.admin-user { border-bottom:1px solid var(--line); padding:12px 0; }
+.admin-user-email { font-size:13px; overflow-wrap:anywhere; margin-bottom:8px; }
+.admin-user-status { color:var(--muted); font-size:11px; margin-bottom:8px; }
+.admin-actions { display:flex; gap:8px; }
+.admin-actions button { flex:1; padding:9px; font-size:12px; }
+
+</style>
+</head>
+
+<body>
+
+
+<!-- LOCAL ACCESS CODE LOGIN -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-brand">🐋 BIG WHALE</div>
+    <div class="auth-sub">PRIVATE MONEY MANAGEMENT</div>
+    <div id="authForm">
+      <div class="label">USER ACCESS CODE</div>
+      <input class="auth-input" id="accessCode" type="password" maxlength="6" autocomplete="off" placeholder="ENTER 6-LETTER CODE" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-weight:800">
+      <button class="primary" id="loginBtn" type="button">LOGIN</button>
+      <div class="auth-message" id="authMessage">Enter your BIG WHALE access code.</div>
+      <button class="auth-secondary" id="adminSettingsBtn" type="button">ADMIN SETTINGS</button>
+    </div>
+    <div id="adminPanel" class="auth-hidden">
+      <div class="label">ADMIN MASTER CODE</div>
+      <input class="auth-input" id="adminMasterInput" type="password" placeholder="Enter admin master code">
+      <button class="primary" id="adminUnlockBtn" type="button">UNLOCK ADMIN</button>
+      <div id="codeEditor" class="auth-hidden">
+        <div class="auth-message">CHANGE THE SINGLE USER ACCESS CODE</div>
+        <div class="label">NEW USER ACCESS CODE (6 LETTERS)</div>
+        <input class="auth-input" id="newUserCode" type="text" maxlength="6" autocomplete="off" placeholder="ENTER NEW 6-LETTER CODE" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-weight:800">
+        <button class="primary" id="saveCodesBtn" type="button">SAVE USER CODE</button>
+      </div>
+      <button class="auth-secondary" id="adminBackBtn" type="button">BACK TO LOGIN</button>
+      <div class="auth-message" id="adminMessage"></div>
+    </div>
+  </div>
+</div>
+
+<main class="app" id="mainApp">
+
+<header>
+  <div class="brand">🐋 BIG WHALE</div>
+  <div class="sub">MONEY MANAGEMENT · FUTURES</div>
+  
+</header>
+
+<!-- PAGE 1 -->
+
+<section class="page active" id="page1">
+
+  <div class="page1-top">
+    <button class="menu-button menu-open"
+      aria-label="Open Trade Details">⋮</button>
+  </div>
+
+  <div class="panel">
+
+    <div class="label">
+      Account Balance (USDT)
+    </div>
+
+    <div class="inputrow">
+      <span class="currency">$</span>
+
+      <input
+        id="balance"
+        type="text"
+        inputmode="decimal"
+        value="0"
+        autocomplete="off">
+    </div>
+
+  </div>
+
+  <div class="panel resultbox">
+
+    <div class="label">
+      Risk Amount per Trade
+    </div>
+
+    <div class="big" id="riskAmount">
+      $0.00
+    </div>
+
+  </div>
+
+  <div class="muted">
+    Enter your account balance to calculate your trade risk amount.
+  </div>
+
+  <button class="primary" id="nextPage">
+    NEXT →
+  </button>
+
+</section>
+
+<!-- PAGE 2 -->
+
+<section class="page" id="page2">
+
+  <div class="page1-top">
+    <button class="menu-button menu-open"
+      aria-label="Open Trade Details">⋮</button>
+  </div>
+
+  <div class="panel">
+
+    <div class="label">
+      Starting Stake (USDT)
+    </div>
+
+    <div class="stake-row">
+      <span class="currency">$</span>
+
+      <input
+        id="start"
+        type="text"
+        inputmode="decimal"
+        value="0.00">
+    </div>
+
+  </div>
+
+  <div class="panel next">
+
+    <div class="label">
+      Next Trade Stake
+    </div>
+
+    <div class="v" id="next">
+      $0.00
+    </div>
+
+    <div class="rr">
+      RISK : REWARD &nbsp; <span id="rrDisplay">1 : 2</span>
+    </div>
+
+  </div>
+
+  <div class="metrics">
+
+    <div class="panel metric">
+
+      <div class="label">
+        Recovery Loss
+      </div>
+
+      <div class="v" id="recovery">
+        $0.00
+      </div>
+
+    </div>
+
+    <div class="panel metric">
+
+      <div class="label">
+        90% Profit Target
+      </div>
+
+      <div class="v gold" id="target">
+        $0.00
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="actions">
+
+    <button class="win" id="win">
+      ✓ WIN
+    </button>
+
+    <button class="loss" id="loss">
+      ✕ LOSS
+    </button>
+
+  </div>
+
+  <div class="panel">
+
+    <div class="label">
+      Total Result
+    </div>
+
+    <div class="result">
+
+      <div class="amount" id="total">
+        $0.00
+      </div>
+
+      <div class="status" id="status">
+        BREAK EVEN
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="panel history">
+
+    <div class="history-head">
+
+      <div class="label">
+        Trade History
+      </div>
+
+      <div class="label" id="count">
+        0 TRADES
+      </div>
+
+    </div>
+
+    <div class="history-list" id="history">
+
+      <div class="muted" style="text-align:center;padding:10px">
+        No trades yet
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="footer">
+
+    <div class="note">
+      Calculations exclude fees, funding and slippage.
+      Recovery staking does not guarantee a win.
+    </div>
+
+    <button class="smallbtn" id="reset">
+      RESET ALL
+    </button>
+
+  </div>
+
+  <div class="navrow">
+
+    <button class="secondary" id="backPage">
+      ← BACK
+    </button>
+
+    <button class="primary" id="newSession">
+      NEW SESSION
+    </button>
+
+  </div>
+
+</section>
+
+</main>
+
+<!-- TRADE DETAILS FULL SCREEN VIEW -->
+
+<div class="details-overlay" id="detailsOverlay"
+     aria-hidden="true">
+
+  <div class="details-view">
+
+    <div class="details-view-top">
+
+      <div class="details-title">
+        TRADE DETAILS
+      </div>
+
+      <button class="details-close" id="detailsClose"
+        aria-label="Close Trade Details">
+        ✕
+      </button>
+
+    </div>
+
+    <div class="rr-switch-label">SELECT RISK : REWARD</div>
+    <div class="rr-switcher" id="rrSwitcher">
+      <button type="button" class="rr-option" data-rr="1">1:1</button>
+      <button type="button" class="rr-option" data-rr="1.5">1:1.5</button>
+      <button type="button" class="rr-option active" data-rr="2">1:2</button>
+      <button type="button" class="rr-option" data-rr="3">1:3</button>
+    </div>
+
+    <div class="detail-row">
+
+      <span class="detail-name detail-win">
+        WIN
+      </span>
+
+      <span class="detail-value detail-win" id="takeProfitDetail">
+        200% TAKE-PROFIT TARGET
+      </span>
+
+    </div>
+
+    <div class="detail-row">
+
+      <span class="detail-name detail-loss">
+        LOSS
+      </span>
+
+      <span class="detail-value detail-loss" id="stopLossDetail">
+        100% STOP-LOSS
+      </span>
+
+    </div>
+
+    <div class="detail-row">
+
+      <span class="detail-name detail-gold">
+        LEVERAGE
+      </span>
+
+      <span class="detail-value detail-gold">
+        USE 40x OR 50x
+      </span>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  '$' + (Number.isFinite(n) ? n : 0).toFixed(2);
+
+const num = v =>
+  Number(String(v).trim().replace(',', '.'));
+
+
+let start = 0;
+let recovery = 0;
+let total = 0;
+let current = 0;
+let trades = [];
+let selectedRR = 2;
+const RECOVERY_PROFIT_FACTOR = 1.9; // Recover 100% of losses + 90% extra profit
+
+function formatRR(value) {
+  return Number.isInteger(value) ? String(value) : String(value);
+}
+
+function updateRRDisplay() {
+  const rrText = '1 : ' + formatRR(selectedRR);
+  $('rrDisplay').textContent = rrText;
+  $('takeProfitDetail').textContent = (selectedRR * 100).toFixed(0) + '% TAKE-PROFIT TARGET';
+  $('stopLossDetail').textContent = '100% STOP-LOSS';
+  document.querySelectorAll('.rr-option').forEach(button => {
+    button.classList.toggle('active', Number(button.dataset.rr) === selectedRR);
+  });
+}
+
+function selectRR(value) {
+  selectedRR = value;
+  current = recovery > 0 ? (recovery * RECOVERY_PROFIT_FACTOR / selectedRR) : start;
+  updateRRDisplay();
+  render();
+}
+
+
+/* TRADE DETAILS OPEN AND CLOSE */
+
+function openTradeDetails() {
+  $('detailsOverlay').classList.add('show');
+  $('detailsOverlay').setAttribute('aria-hidden', 'false');
+}
+
+function closeTradeDetails() {
+  $('detailsOverlay').classList.remove('show');
+  $('detailsOverlay').setAttribute('aria-hidden', 'true');
+}
+
+/* THREE DOT BUTTONS ON BOTH PAGES */
+
+document.querySelectorAll('.menu-open').forEach(button => {
+  button.addEventListener('click', openTradeDetails);
+});
+
+/* CHANGE RISK : REWARD FROM THE TRADE DETAILS VIEW */
+document.querySelectorAll('.rr-option').forEach(button => {
+  button.addEventListener('click', () => selectRR(Number(button.dataset.rr)));
+});
+
+/* CLOSE BUTTON */
+
+$('detailsClose').addEventListener('click', closeTradeDetails);
+
+/* CLOSE WHEN CLICKING OUTSIDE THE DETAILS PANEL */
+
+$('detailsOverlay').addEventListener('click', event => {
+  if (event.target === $('detailsOverlay')) {
+    closeTradeDetails();
+  }
+});
+
+/* ESCAPE KEY CLOSE */
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    closeTradeDetails();
+  }
+});
+
+
+/* SHOW PAGE */
+
+function showPage(which) {
+
+  $('page1').classList.toggle('active', which === 1);
+
+  $('page2').classList.toggle('active', which === 2);
+
+}
+
+
+/* UPDATE RISK AMOUNT */
+
+function updateRisk() {
+
+  const b = num($('balance').value);
+
+  $('riskAmount').textContent =
+    money(Number.isFinite(b) && b > 0 ? b * 0.02 : 0);
+
+}
+
+
+/* RENDER CALCULATIONS */
+
+function render() {
+
+  $('next').textContent = money(current);
+
+  $('recovery').textContent = money(recovery);
+
+  $('target').textContent = money(recovery * 0.9);
+
+
+  $('total').textContent =
+    (total > 0 ? '+' : '') + money(total);
+
+
+  $('total').style.color =
+    total > 0 ? 'var(--green)' :
+    total < 0 ? 'var(--red)' : 'white';
+
+
+  $('status').textContent =
+    total > 0 ? 'PROFIT' :
+    total < 0 ? 'LOSS' : 'BREAK EVEN';
+
+
+  $('status').style.color =
+    total > 0 ? 'var(--green)' :
+    total < 0 ? 'var(--red)' : 'var(--muted)';
+
+
+  $('count').textContent = trades.length + ' TRADES';
+
+
+  $('history').innerHTML = trades.length
+
+    ? trades.slice().reverse().map(t =>
+
+      `<div class="trade">
+
+        <span>#${t.n}</span>
+
+        <span>${t.outcome}</span>
+
+        <span>${money(t.stake)}</span>
+
+        <span class="${t.outcome === 'WIN' ? 'win-t' : 'loss-t'}">
+
+          ${t.outcome === 'WIN' ? '+' : ''}${money(t.pnl)}
+
+        </span>
+
+      </div>`
+
+    ).join('')
+
+    : '<div class="muted" style="text-align:center;padding:10px">No trades yet</div>';
+
+}
+
+
+/* CLEAR INITIAL ZERO WHEN BALANCE FIELD IS FOCUSED */
+
+$('balance').addEventListener('focus', () => {
+
+  if ($('balance').value === '0') {
+
+    $('balance').value = '';
+
+    updateRisk();
+
+  }
+
+});
+
+
+$('balance').addEventListener('input', updateRisk);
+
+
+/* NEXT PAGE */
+
+$('nextPage').onclick = () => {
+
+  const b = num($('balance').value);
+
+  if (!Number.isFinite(b) || b <= 0) {
+
+    alert('Please enter an account balance greater than 0.');
+
+    $('balance').focus();
+
+    return;
+
+  }
+
+  start = b * 0.02;
+
+  current = start;
+
+  recovery = 0;
+
+  total = 0;
+
+  trades = [];
+
+  $('start').value = start.toFixed(2);
+
+  render();
+
+  showPage(2);
+
+};
+
+
+/* BACK PAGE */
+
+$('backPage').onclick = () => {
+
+  showPage(1);
+
+};
+
+
+/* MANUAL STARTING STAKE ADJUSTMENT */
+
+$('start').addEventListener('input', e => {
+
+  const n = num(e.target.value);
+
+  if (Number.isFinite(n) && n > 0) {
+
+    start = n;
+
+    if (!trades.length) {
+
+      current = start;
+
+      render();
+
+    }
+
+  }
+
+});
+
+
+/* WIN */
+
+$('win').onclick = () => {
+
+  if (current <= 0) return;
+
+  const stake = current;
+
+  const pnl = stake * selectedRR;
+
+  total += pnl;
+
+  trades.push({
+
+    n: trades.length + 1,
+
+    outcome: 'WIN',
+
+    stake,
+
+    pnl
+
+  });
+
+  recovery = 0;
+
+  current = start;
+
+  render();
+
+};
+
+
+/* LOSS */
+
+$('loss').onclick = () => {
+
+  if (current <= 0) return;
+
+  const stake = current;
+
+  total -= stake;
+
+  trades.push({
+
+    n: trades.length + 1,
+
+    outcome: 'LOSS',
+
+    stake,
+
+    pnl: -stake
+
+  });
+
+  recovery += stake;
+
+  current = recovery * RECOVERY_PROFIT_FACTOR / selectedRR;
+
+  render();
+
+};
+
+
+/* RESET ALL */
+
+$('reset').onclick = () => {
+
+  recovery = 0;
+
+  total = 0;
+
+  current = start;
+
+  trades = [];
+
+  render();
+
+};
+
+
+/* NEW SESSION */
+
+$('newSession').onclick = () => {
+
+  if (confirm('Return to the balance page? Your current trade history will be cleared when you press NEXT.')) {
+
+    showPage(1);
+
+  }
+
+};
+
+
+/* INITIAL DISPLAY */
+
+render();
+
+updateRisk();
+
+
+/* LOCAL SINGLE-CODE LOGIN — NO EXTERNAL AUTH SYSTEM */
+const DEFAULT_USER_CODE = 'WHALEX';
+const ADMIN_MASTER_CODE = 'NIRASHAN2003';
+const codeStoreKey = 'bigWhaleSingleAccessCodeV1';
+const getUserCode = () => {
+  const saved = (localStorage.getItem(codeStoreKey) || '').trim().toUpperCase();
+  return /^[A-Z]{6}$/.test(saved) ? saved : DEFAULT_USER_CODE;
+};
+const setAuthMessage = (message, error = false) => {
+  $('authMessage').textContent = message;
+  $('authMessage').style.color = error ? 'var(--red)' : 'var(--muted)';
+};
+function showCalculator() {
+  $('authScreen').classList.add('auth-hidden');
+  $('mainApp').classList.add('authorized');
+}
+function doLogin() {
+  const code = $('accessCode').value.trim().toUpperCase();
+  if (code === getUserCode()) {
+    showCalculator();
+  } else {
+    setAuthMessage('Invalid access code. Please try again.', true);
+    $('accessCode').select();
+  }
+}
+$('loginBtn').addEventListener('click', doLogin);
+$('accessCode').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+$('accessCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,6); });
+$('adminSettingsBtn').addEventListener('click', () => {
+  $('authForm').classList.add('auth-hidden');
+  $('adminPanel').classList.remove('auth-hidden');
+});
+$('adminBackBtn').addEventListener('click', () => {
+  $('adminPanel').classList.add('auth-hidden');
+  $('authForm').classList.remove('auth-hidden');
+  $('codeEditor').classList.add('auth-hidden');
+  $('adminMasterInput').value = '';
+  $('newUserCode').value = '';
+  $('adminMessage').textContent = '';
+});
+$('adminUnlockBtn').addEventListener('click', () => {
+  if ($('adminMasterInput').value !== ADMIN_MASTER_CODE) {
+    $('adminMessage').textContent = 'Incorrect admin login code.';
+    $('adminMessage').style.color = 'var(--red)';
+    return;
+  }
+  $('newUserCode').value = getUserCode();
+  $('codeEditor').classList.remove('auth-hidden');
+  $('adminMessage').textContent = 'Admin unlocked. You can change the user access code.';
+  $('adminMessage').style.color = 'var(--green)';
+});
+$('newUserCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,6); });
+$('saveCodesBtn').addEventListener('click', () => {
+  const code = $('newUserCode').value.trim().toUpperCase();
+  if (!/^[A-Z]{6}$/.test(code)) {
+    $('adminMessage').textContent = 'User access code must contain exactly 6 English letters.';
+    $('adminMessage').style.color = 'var(--red)';
+    return;
+  }
+  localStorage.setItem(codeStoreKey, code);
+  $('adminMessage').textContent = 'New user access code saved on this browser.';
+  $('adminMessage').style.color = 'var(--green)';
+});
+
+</script>
+
+</body>
+</html>
